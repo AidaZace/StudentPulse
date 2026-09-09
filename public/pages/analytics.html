@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudentPulse — Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,700;9..144,900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+:root {
+  --dark: #0A0A0F;
+  --dark2: #12121A;
+  --surface: #15151F;
+  --surface2: #1C1C2A;
+  --border: rgba(255,255,255,0.06);
+  --accent: #8B5CF6;
+  --accent2: #06D6A0;
+  --accent3: #FF6B6B;
+  --accent4: #FBBF24;
+  --text: #F0EEF6;
+  --muted: #6B7280;
+  --soft: rgba(139,92,246,0.1);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--dark);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 600px 400px at 10% 10%, rgba(139,92,246,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 400px 300px at 90% 80%, rgba(6,214,160,0.04) 0%, transparent 60%);
+}
+
+.layout { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; position: relative; z-index: 1; }
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 28px 20px; display: flex; flex-direction: column; gap: 4px;
+  position: sticky; top: 0; height: 100vh;
+}
+.logo { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.3rem; padding: 8px 12px 24px; letter-spacing: -0.5px; }
+.logo span { color: var(--accent); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+  font-size: 0.875rem; color: var(--muted); cursor: pointer; transition: all 0.2s; text-decoration: none;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--soft); color: var(--accent); font-weight: 500; }
+.nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+.sidebar-divider { height: 1px; background: var(--border); margin: 12px 0; }
+.sidebar-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); padding: 4px 12px; font-weight: 500; }
+.avatar-row { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 10px; background: var(--surface2); cursor: pointer; transition: background 0.2s; }
+.avatar-row:hover { background: #242436; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; font-family: 'Fraunces', serif; flex-shrink: 0; }
+.avatar-name { font-size: 0.82rem; font-weight: 500; }
+.avatar-role { font-size: 0.7rem; color: var(--muted); }
+.logout-icon { margin-left: auto; color: var(--muted); font-size: 0.9rem; }
+
+/* MAIN */
+.main { padding: 32px 40px; overflow-y: auto; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.page-title { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.7rem; letter-spacing: -0.5px; }
+.page-subtitle { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
+
+.btn {
+  background: var(--accent); color: white; border: none;
+  padding: 11px 22px; border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.875rem;
+  cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  text-decoration: none; box-shadow: 0 0 20px rgba(139,92,246,0.25);
+}
+.btn:hover { background: #7C3AED; transform: translateY(-1px); box-shadow: 0 0 28px rgba(139,92,246,0.4); }
+
+/* CARDS */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px;
+  animation: fadeUp 0.4s ease both;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.card-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; font-weight: 500; }
+.chart-title { font-family: 'Fraunces', serif; font-weight: 700; font-size: 0.98rem; margin-bottom: 3px; letter-spacing: -0.3px; }
+.chart-sub { font-size: 0.74rem; color: var(--muted); margin-bottom: 14px; }
+
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+@media (max-width: 1100px) {
+  .g4 { grid-template-columns: repeat(2, 1fr); }
+  .g2 { grid-template-columns: 1fr; }
+}
+
+.mini-val { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.9rem; margin-bottom: 2px; }
+.mini-change { font-size: 0.72rem; }
+.up { color: var(--accent3); } .down { color: var(--accent2); } .neutral { color: var(--muted); }
+
+.chart-wrap { position: relative; height: 220px; }
+.chart-wrap.small { height: 180px; }
+
+.legend-row { display: flex; gap: 18px; margin-top: 10px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--muted); }
+.legend-dot { width: 16px; height: 2px; border-radius: 2px; }
+
+/* mood grid */
+.mood-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.mdl { font-size: 0.6rem; color: var(--muted); text-align: center; margin-bottom: 3px; }
+.mcell {
+  aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  font-size: 0.82rem; transition: transform 0.15s; border: 1px solid transparent;
+}
+.mcell:hover { transform: scale(1.15); }
+.mcell.empty { background: var(--surface2); opacity: 0.3; }
+.mood-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 0.7rem; color: var(--muted); }
+
+/* subject-free study breakdown by day of week */
+.dow-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.dow-label { font-size: 0.75rem; color: var(--muted); width: 40px; flex-shrink: 0; }
+.dow-bar { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+.dow-fill { height: 100%; border-radius: 4px; background: var(--accent2); transition: width 0.6s ease; }
+.dow-val { font-size: 0.75rem; font-weight: 500; width: 40px; text-align: right; flex-shrink: 0; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface2) 25%, #26263a 50%, var(--surface2) 75%);
+  background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+.empty-state { text-align: center; padding: 40px 10px; color: var(--muted); font-size: 0.85rem; }
+.empty-state i { font-size: 2rem; margin-bottom: 10px; display: block; opacity: 0.4; }
+
+@media (max-width: 768px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">Student<span>Pulse</span></div>
+
+    <span class="sidebar-label">Main</span>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠︎</span> Dashboard</a>
+    <a href="tasks.html" class="nav-item"><span class="nav-icon">☑</span> Tasks & Deadlines</a>
+    <a href="analytics.html" class="nav-item active"><span class="nav-icon">🗠</span> Analytics</a>
+
+    <div class="sidebar-divider"></div>
+    <span class="sidebar-label">Account</span>
+    <a href="settings.html" class="nav-item"><span class="nav-icon">⚙︎</span> Settings</a>
+
+    <div class="avatar-row" id="logoutBtn">
+      <div class="avatar" id="avatarInitials">··</div>
+      <div>
+        <div class="avatar-name" id="userName">Loading...</div>
+        <div class="avatar-role">Student</div>
+      </div>
+      <span class="logout-icon">➜]</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Analytics</div>
+        <div class="page-subtitle">Full overview of your progress over the last 8 weeks.</div>
+      </div>
+      <button class="btn" id="exportBtn">⬇ Export Report</button>
+    </div>
+
+    <!-- TOP STATS -->
+    <div class="g4">
+      <div class="card">
+        <div class="card-label">Total Study Hours</div>
+        <div class="mini-val" id="totalStudyHours" style="color:var(--accent2)">--</div>
+        <div class="mini-change neutral">Last 8 weeks</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Avg Burnout Score</div>
+        <div class="mini-val" id="avgBurnout" style="color:var(--accent4)">--</div>
+        <div class="mini-change neutral" id="avgBurnoutLabel">No data yet</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Check-in Streak</div>
+        <div class="mini-val" id="streakDays" style="color:var(--accent)">--</div>
+        <div class="mini-change neutral" id="bestStreakLabel">Personal best: --</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Tasks Completed</div>
+        <div class="mini-val" id="tasksCompleted" style="color:var(--accent2)">--</div>
+        <div class="mini-change neutral" id="tasksRateLabel">-- rate</div>
+      </div>
+    </div>
+
+    <!-- MAIN TREND CHART -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="chart-title">Burnout Score & Study Hours — Last 8 Weeks</div>
+      <div class="chart-sub">Weekly averages across the full semester so far</div>
+      <div class="chart-wrap"><canvas id="semesterChart"></canvas></div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:#8B5CF6"></div>Avg Burnout Score</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#06D6A0"></div>Total Study Hours</div>
+      </div>
+    </div>
+
+    <div class="g2">
+      <!-- Mood calendar -->
+      <div class="card">
+        <div class="chart-title">Mood Calendar</div>
+        <div class="chart-sub">Last 8 weeks (56 days)</div>
+        <div class="mood-grid" id="moodGrid">
+          <div class="mdl">M</div><div class="mdl">T</div><div class="mdl">W</div><div class="mdl">T</div><div class="mdl">F</div><div class="mdl">S</div><div class="mdl">S</div>
+        </div>
+        <div class="mood-legend">
+          <span>😄 Great</span><span>😊 Good</span><span>😐 Neutral</span><span>😔 Low</span><span>😫 Exhausted</span>
+        </div>
+      </div>
+
+      <!-- Study by day of week -->
+      <div class="card">
+        <div class="chart-title">Average Study Hours by Day</div>
+        <div class="chart-sub">Which days you study most, across all weeks</div>
+        <div id="dowBreakdown" style="margin-top:6px">
+          <div class="skeleton" style="height:14px;margin-bottom:9px"></div>
+          <div class="skeleton" style="height:14px;margin-bottom:9px"></div>
+          <div class="skeleton" style="height:14px;margin-bottom:9px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task completion history -->
+    <div class="card">
+      <div class="chart-title">Task Completion Rate — Last 8 Weeks</div>
+      <div class="chart-sub">Percentage of tasks completed on time, per week</div>
+      <div class="chart-wrap small"><canvas id="completionChart"></canvas></div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/analytics.js"></script>
+</body>
+</html>

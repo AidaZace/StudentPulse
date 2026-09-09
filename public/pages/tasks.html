@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudentPulse — Tasks & Deadlines</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,700;9..144,900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --dark: #0A0A0F;
+  --dark2: #12121A;
+  --surface: #15151F;
+  --surface2: #1C1C2A;
+  --border: rgba(255,255,255,0.06);
+  --accent: #8B5CF6;
+  --accent2: #06D6A0;
+  --accent3: #FF6B6B;
+  --accent4: #FBBF24;
+  --text: #F0EEF6;
+  --muted: #6B7280;
+  --soft: rgba(139,92,246,0.1);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--dark);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 600px 400px at 10% 10%, rgba(139,92,246,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 400px 300px at 90% 80%, rgba(6,214,160,0.04) 0%, transparent 60%);
+}
+
+.layout { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; position: relative; z-index: 1; }
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 28px 20px; display: flex; flex-direction: column; gap: 4px;
+  position: sticky; top: 0; height: 100vh;
+}
+.logo { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.3rem; padding: 8px 12px 24px; letter-spacing: -0.5px; }
+.logo span { color: var(--accent); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+  font-size: 0.875rem; color: var(--muted); cursor: pointer; transition: all 0.2s; text-decoration: none;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--soft); color: var(--accent); font-weight: 500; }
+.nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+.sidebar-divider { height: 1px; background: var(--border); margin: 12px 0; }
+.sidebar-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); padding: 4px 12px; font-weight: 500; }
+.avatar-row { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 10px; background: var(--surface2); cursor: pointer; transition: background 0.2s; }
+.avatar-row:hover { background: #242436; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; font-family: 'Fraunces', serif; flex-shrink: 0; }
+.avatar-name { font-size: 0.82rem; font-weight: 500; }
+.avatar-role { font-size: 0.7rem; color: var(--muted); }
+.logout-icon { margin-left: auto; color: var(--muted); font-size: 0.9rem; }
+
+/* MAIN */
+.main { padding: 32px 40px; overflow-y: auto; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.page-title { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.7rem; letter-spacing: -0.5px; }
+.page-subtitle { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
+
+.btn {
+  background: var(--accent); color: white; border: none;
+  padding: 11px 22px; border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.875rem;
+  cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  text-decoration: none; box-shadow: 0 0 20px rgba(139,92,246,0.25);
+}
+.btn:hover { background: #7C3AED; transform: translateY(-1px); box-shadow: 0 0 28px rgba(139,92,246,0.4); }
+
+/* CARDS */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px;
+  animation: fadeUp 0.4s ease both;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.card-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; font-weight: 500; }
+.chart-title { font-family: 'Fraunces', serif; font-weight: 700; font-size: 0.98rem; margin-bottom: 3px; letter-spacing: -0.3px; }
+.chart-sub { font-size: 0.74rem; color: var(--muted); margin-bottom: 14px; }
+
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.g2e { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+@media (max-width: 1000px) {
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2e { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .g3 { grid-template-columns: 1fr; }
+}
+
+.mini-val { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.9rem; margin-bottom: 2px; }
+.mini-change { font-size: 0.72rem; }
+.up { color: var(--accent3); } .down { color: var(--accent2); } .neutral { color: var(--muted); }
+.prog-wrap { background: var(--surface2); border-radius: 4px; height: 6px; overflow: hidden; margin-top: 10px; }
+.prog-bar { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+
+/* procrastination ring */
+.proc-ring { position: relative; width: 70px; height: 70px; flex-shrink: 0; }
+.proc-ring svg { transform: rotate(-90deg); }
+.proc-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-weight: 700; font-size: 1rem; }
+
+/* FILTER TABS */
+.filter-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.filter-tab {
+  padding: 7px 16px; border-radius: 20px; background: var(--surface2);
+  border: 1px solid var(--border); color: var(--muted); font-size: 0.8rem;
+  cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+}
+.filter-tab:hover { color: var(--text); }
+.filter-tab.active { background: var(--soft); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+
+/* TASK LIST */
+.task-list { display: flex; flex-direction: column; gap: 8px; height: 200px; overflow-y: auto; padding-right: 4px; }
+.task-list::-webkit-scrollbar { width: 5px; }
+.task-list::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 4px; }
+.task-list::-webkit-scrollbar-track { background: transparent; }
+
+.task-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 10px;
+  background: var(--surface2); border: 1px solid var(--border);
+  transition: all 0.2s; cursor: pointer; animation: fadeUp 0.3s ease both;
+}
+.task-item:hover { border-color: rgba(139,92,246,0.25); }
+.task-item.completed { opacity: 0.5; }
+.task-item.missed { border-color: rgba(255,107,107,0.25); }
+
+.task-checkbox {
+  width: 22px; height: 22px; border-radius: 7px;
+  border: 2px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.15s; font-size: 0.75rem; cursor: pointer;
+}
+.task-item.completed .task-checkbox { background: var(--accent2); border-color: var(--accent2); }
+.task-item.missed .task-checkbox { border-color: var(--accent3); }
+
+.task-content { flex: 1; min-width: 0; }
+.task-title { font-size: 0.875rem; font-weight: 500; }
+.task-item.completed .task-title { text-decoration: line-through; color: var(--muted); }
+.task-date { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+.task-badge {
+  font-size: 0.68rem; padding: 4px 10px; border-radius: 12px;
+  font-weight: 500; white-space: nowrap; flex-shrink: 0;
+}
+.badge-urgent { background: rgba(255,107,107,0.12); color: var(--accent3); }
+.badge-soon { background: rgba(251,191,36,0.12); color: var(--accent4); }
+.badge-ok { background: rgba(6,214,160,0.1); color: var(--accent2); }
+.badge-done { background: rgba(6,214,160,0.1); color: var(--accent2); }
+.badge-missed { background: rgba(255,107,107,0.12); color: var(--accent3); }
+
+.task-delete {
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; font-size: 0.85rem; padding: 4px; flex-shrink: 0;
+  opacity: 0; transition: opacity 0.15s;
+}
+.task-item:hover .task-delete { opacity: 1; }
+.task-delete:hover { color: var(--accent3); }
+
+.empty-state { text-align: center; padding: 50px 10px; color: var(--muted); font-size: 0.85rem; width: 100%; }
+.empty-state i { font-size: 2rem; margin-bottom: 10px; display: block; opacity: 0.4; }
+
+.task-list:has(.empty-state) { display: flex; align-items: center; justify-content: center; }
+
+.skeleton { background: linear-gradient(90deg, var(--surface2) 25%, #26263a 50%, var(--surface2) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; height: 52px; margin-bottom: 8px; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* completion history bars */
+.comp-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.comp-label { font-size: 0.75rem; color: var(--muted); width: 64px; flex-shrink: 0; }
+.comp-bar { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+.comp-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+.comp-pct { font-size: 0.75rem; font-weight: 600; width: 38px; text-align: right; flex-shrink: 0; }
+
+/* MODAL — Add Task */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(6px); z-index: 100; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px;
+  padding: 28px; width: 420px; max-width: 100%;
+}
+.modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+.modal h3 { font-family: 'Fraunces', serif; font-size: 1.25rem; letter-spacing: -0.5px; }
+.modal-close { background: none; border: none; color: var(--muted); font-size: 1.3rem; cursor: pointer; line-height: 1; }
+.modal-close:hover { color: var(--text); }
+
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 0.8rem; font-weight: 500; margin-bottom: 7px; }
+.field input {
+  width: 100%; padding: 11px 14px; border-radius: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+  outline: none; transition: border-color 0.2s;
+}
+.field input:focus { border-color: var(--accent); }
+.field input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6); cursor: pointer; }
+
+.modal-submit {
+  width: 100%; background: var(--accent); color: white; border: none;
+  padding: 12px; border-radius: 10px; font-family: 'DM Sans', sans-serif;
+  font-weight: 500; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+  margin-top: 4px;
+}
+.modal-submit:hover { background: #7C3AED; }
+.modal-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.modal-msg { font-size: 0.78rem; text-align: center; padding: 9px 12px; border-radius: 8px; margin-top: 12px; display: none; }
+.modal-msg.error { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.25); color: #FF6B6B; display: block; }
+.modal-msg.success { background: rgba(6,214,160,0.1); border: 1px solid rgba(6,214,160,0.25); color: var(--accent2); display: block; }
+
+@media (max-width: 768px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">Student<span>Pulse</span></div>
+
+    <span class="sidebar-label">Main</span>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠︎</span> Dashboard</a>
+    <a href="tasks.html" class="nav-item active"><span class="nav-icon">☑</span> Tasks & Deadlines</a>
+    <a href="analytics.html" class="nav-item"><span class="nav-icon">🗠</span> Analytics</a>
+
+    <div class="sidebar-divider"></div>
+    <span class="sidebar-label">Account</span>
+    <a href="settings.html" class="nav-item"><span class="nav-icon">⚙︎</span> Settings</a>
+
+   <div class="avatar-row" id="logoutBtn">
+      <div class="avatar" id="avatarInitials">··</div>
+      <div>
+        <div class="avatar-name" id="userName">Loading...</div>
+        <div class="avatar-role">Student</div>
+      </div>
+      <span class="logout-icon">➜]</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Tasks & Deadlines</div>
+        <div class="page-subtitle">Track assignments, measure completion rate and procrastination index.</div>
+      </div>
+      <button class="btn" id="openAddTask">+ Add Task</button>
+    </div>
+
+    <!-- STATS -->
+    <div class="g3">
+      <div class="card">
+        <div class="card-label">Completion Rate</div>
+        <div class="mini-val" id="completionRate" style="color:var(--accent2)">--</div>
+        <div class="mini-change neutral" id="completionLabel">No tasks yet</div>
+        <div class="prog-wrap"><div class="prog-bar" id="completionBar" style="width:0%;background:var(--accent2)"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Procrastination Index</div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="proc-ring">
+            <svg width="70" height="70" viewBox="0 0 70 70">
+              <circle cx="35" cy="35" r="28" stroke="#2A2A3E" stroke-width="6" fill="none"/>
+              <circle id="procRing" cx="35" cy="35" r="28" stroke="#FF6B6B" stroke-width="6" fill="none"
+                stroke-dasharray="176" stroke-dashoffset="176" stroke-linecap="round"
+                style="transition: stroke-dashoffset 1s ease"/>
+            </svg>
+            <div class="proc-num" id="procNum">--</div>
+          </div>
+          <div>
+            <div id="procLabel" style="font-size:0.85rem;font-weight:500;color:var(--muted)">Not enough data</div>
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:4px;line-height:1.4">Based on how close to deadline tasks are completed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Missed Deadlines</div>
+        <div class="mini-val" id="missedCount" style="color:var(--accent3)">--</div>
+        <div class="mini-change neutral">This semester</div>
+        <div style="margin-top:10px;font-size:0.72rem;color:var(--muted)">Factored into your burnout score</div>
+      </div>
+    </div>
+
+    <div class="g2e">
+      <!-- ACTIVE TASKS -->
+      <div class="card">
+        <div class="chart-title">Your Tasks</div>
+        <div class="chart-sub">Click the checkbox to mark as completed</div>
+
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="pending">Pending</button>
+          <button class="filter-tab" data-filter="completed">Completed</button>
+          <button class="filter-tab" data-filter="missed">Missed</button>
+        </div>
+
+        <div class="task-list" id="taskList">
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+        </div>
+      </div>
+
+      <!-- COMPLETION HISTORY -->
+      <div class="card">
+        <div class="chart-title">Weekly Completion History</div>
+        <div class="chart-sub">Tasks completed vs assigned, last 5 weeks</div>
+        <div id="completionHistory" style="margin-top:8px">
+          <div class="skeleton" style="height:14px"></div>
+          <div class="skeleton" style="height:14px"></div>
+          <div class="skeleton" style="height:14px"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-overlay" id="addTaskModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add New Task</h3>
+      <button class="modal-close" id="closeAddTask">✕</button>
+    </div>
+    <form id="addTaskForm">
+      <div class="field">
+        <label>Task title</label>
+        <input type="text" id="taskTitle" placeholder="e.g. Algorithms Assignment #3" required>
+      </div>
+      <div class="field">
+        <label>Deadline</label>
+        <input type="date" id="taskDeadline" required>
+      </div>
+      <button type="submit" class="modal-submit" id="addTaskBtn">Add Task</button>
+      <div id="addTaskMsg" class="modal-msg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="text-align:center">
+    <h3 style="margin-bottom:10px">Delete this task?</h3>
+    <p style="color:var(--muted);font-size:0.85rem;margin-bottom:20px">This action cannot be undone.</p>
+    <div style="display:flex;gap:10px">
+      <button class="modal-submit" id="cancelDelete" style="background:var(--surface2);border:1px solid var(--border)">Cancel</button>
+      <button class="modal-submit" id="confirmDelete" style="background:var(--accent3)">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/tasks.js"></script>
+</body>
+</html>

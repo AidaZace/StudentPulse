@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudentPulse — Login & Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,700;9..144,900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --dark: #0A0A0F;
+  --dark2: #12121A;
+  --accent: #8B5CF6;
+  --accent2: #06D6A0;
+  --text: #F0EEF6;
+  --muted: #6B7280;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: var(--dark);
+  padding: 20px;
+  overflow: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 700px 500px at 15% 30%, rgba(139,92,246,0.1) 0%, transparent 60%),
+    radial-gradient(ellipse 500px 400px at 85% 70%, rgba(6,214,160,0.07) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+.logo-link {
+  position: fixed; top: 24px; left: 32px;
+  font-family: 'Fraunces', serif;
+  font-weight: 700; font-size: 1.3rem;
+  color: var(--text); text-decoration: none;
+  z-index: 200; letter-spacing: -0.5px;
+}
+.logo-link span { color: var(--accent); }
+
+/* ── WRAPPER ── */
+.auth-wrapper {
+  position: relative;
+  width: 820px;
+  height: 520px;
+  border: 1px solid rgba(139,92,246,0.3);
+  box-shadow: 0 0 40px rgba(139,92,246,0.12), 0 0 0 1px rgba(255,255,255,0.04);
+  overflow: hidden;
+  border-radius: 20px;
+  z-index: 10;
+}
+
+/* shapes */
+.bg-shape {
+  position: absolute;
+  right: 0; top: -5px;
+  height: 620px; width: 920px;
+  background: linear-gradient(45deg, var(--dark2), var(--accent));
+  transform: rotate(10deg) skewY(40deg);
+  transform-origin: bottom right;
+  transition: 1.5s ease;
+  transition-delay: 1.6s;
+  opacity: 0.9;
+  pointer-events: none;
+}
+.auth-wrapper.toggled .bg-shape {
+  transform: rotate(0deg) skewY(0deg);
+  transition-delay: 0.5s;
+}
+
+.bg-shape2 {
+  position: absolute;
+  left: 250px; top: 100%;
+  height: 750px; width: 920px;
+  background: var(--dark2);
+  border-top: 2px solid var(--accent);
+  transform: rotate(0deg) skewY(0deg);
+  transform-origin: bottom left;
+  transition: 1.5s ease;
+  transition-delay: 0.5s;
+  pointer-events: none;
+}
+.auth-wrapper.toggled .bg-shape2 {
+  transform: rotate(-11deg) skewY(-41deg);
+  transition-delay: 1.2s;
+}
+
+/* ── PANELS ── */
+.panel {
+  position: absolute;
+  top: 0; width: 50%; height: 100%;
+  display: flex; flex-direction: column;
+  justify-content: center;
+}
+
+/* LOGIN */
+.panel.login { left: 0; padding: 0 44px; }
+
+.panel.login .se {
+  transform: translateX(0);
+  transition: 0.7s;
+  opacity: 1;
+}
+.panel.login .se:nth-child(1) { transition-delay: 2.1s; }
+.panel.login .se:nth-child(2) { transition-delay: 2.2s; }
+.panel.login .se:nth-child(3) { transition-delay: 2.3s; }
+.panel.login .se:nth-child(4) { transition-delay: 2.4s; }
+.panel.login .se:nth-child(5) { transition-delay: 2.5s; }
+
+.auth-wrapper.toggled .panel.login .se {
+  transform: translateX(-130%);
+  opacity: 0;
+}
+.auth-wrapper.toggled .panel.login .se:nth-child(1) { transition-delay: 0s; }
+.auth-wrapper.toggled .panel.login .se:nth-child(2) { transition-delay: 0.1s; }
+.auth-wrapper.toggled .panel.login .se:nth-child(3) { transition-delay: 0.2s; }
+.auth-wrapper.toggled .panel.login .se:nth-child(4) { transition-delay: 0.3s; }
+.auth-wrapper.toggled .panel.login .se:nth-child(5) { transition-delay: 0.4s; }
+
+/* REGISTER */
+.panel.register {
+  right: 0; padding: 0 44px;
+  overflow-y: auto; scrollbar-width: none;
+}
+.panel.register::-webkit-scrollbar { display: none; }
+
+.panel.register .se {
+  transform: translateX(130%);
+  transition: 0.7s ease;
+  opacity: 0;
+  filter: blur(8px);
+}
+.panel.register .se:nth-child(1) { transition-delay: 0s; }
+.panel.register .se:nth-child(2) { transition-delay: 0.05s; }
+.panel.register .se:nth-child(3) { transition-delay: 0.1s; }
+.panel.register .se:nth-child(4) { transition-delay: 0.15s; }
+.panel.register .se:nth-child(5) { transition-delay: 0.2s; }
+.panel.register .se:nth-child(6) { transition-delay: 0.25s; }
+.panel.register .se:nth-child(7) { transition-delay: 0.3s; }
+.panel.register .se:nth-child(8) { transition-delay: 0.35s; }
+.panel.register .se:nth-child(9) { transition-delay: 0.4s; }
+
+.auth-wrapper.toggled .panel.register .se {
+  transform: translateX(0);
+  opacity: 1;
+  filter: blur(0);
+}
+.auth-wrapper.toggled .panel.register .se:nth-child(1) { transition-delay: 1.7s; }
+.auth-wrapper.toggled .panel.register .se:nth-child(2) { transition-delay: 1.75s; }
+.auth-wrapper.toggled .panel.register .se:nth-child(3) { transition-delay: 1.8s; }
+.auth-wrapper.toggled .panel.register .se:nth-child(4) { transition-delay: 1.85s; }
+.auth-wrapper.toggled .panel.register .se:nth-child(5) { transition-delay: 1.9s; }
+.auth-wrapper.toggled .panel.register .se:nth-child(6) { transition-delay: 1.95s; }
+.auth-wrapper.toggled .panel.register .se:nth-child(7) { transition-delay: 2.0s; }
+.auth-wrapper.toggled .panel.register .se:nth-child(8) { transition-delay: 2.05s; }
+.auth-wrapper.toggled .panel.register .se:nth-child(9) { transition-delay: 2.1s; }
+
+/* ── WELCOME SECTIONS ── */
+.welcome {
+  position: absolute;
+  top: 0; height: 100%; width: 50%;
+  display: flex; flex-direction: column;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.welcome.login-w {
+  right: 0; text-align: right;
+  padding: 0 40px 60px 120px;
+}
+.welcome.login-w .se {
+  transform: translateX(0);
+  transition: 0.7s ease; opacity: 1; filter: blur(0);
+}
+.welcome.login-w .se:nth-child(1) { transition-delay: 2.0s; }
+.welcome.login-w .se:nth-child(2) { transition-delay: 2.1s; }
+.auth-wrapper.toggled .welcome.login-w .se {
+  transform: translateX(130%); opacity: 0; filter: blur(8px);
+}
+.auth-wrapper.toggled .welcome.login-w .se:nth-child(1) { transition-delay: 0s; }
+.auth-wrapper.toggled .welcome.login-w .se:nth-child(2) { transition-delay: 0.1s; }
+
+.welcome.register-w {
+  left: 0; text-align: left;
+  padding: 0 120px 60px 40px;
+}
+.welcome.register-w .se {
+  transform: translateX(-130%);
+  transition: 0.7s ease; opacity: 0; filter: blur(8px);
+}
+.welcome.register-w .se:nth-child(1) { transition-delay: 0s; }
+.welcome.register-w .se:nth-child(2) { transition-delay: 0.1s; }
+.auth-wrapper.toggled .welcome.register-w .se {
+  transform: translateX(0); opacity: 1; filter: blur(0);
+}
+.auth-wrapper.toggled .welcome.register-w .se:nth-child(1) { transition-delay: 1.7s; }
+.auth-wrapper.toggled .welcome.register-w .se:nth-child(2) { transition-delay: 1.8s; }
+
+.welcome h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 2.2rem; font-weight: 900;
+  line-height: 1.2; letter-spacing: -1.5px; color: var(--text);
+}
+.welcome h2 span { color: var(--accent); }
+.welcome p {
+  font-size: 0.85rem; color: rgba(240,238,246,0.5);
+  margin-top: 8px; font-weight: 300; line-height: 1.5;
+}
+
+/* ── FORM ── */
+.panel h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.8rem; font-weight: 700;
+  color: var(--text); letter-spacing: -1px;
+  text-align: center; margin-bottom: 4px;
+}
+
+.field {
+  position: relative;
+  width: 100%; height: 48px;
+  margin-top: 20px;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px; margin-top: 20px;
+}
+.row2 .field { margin-top: 0; }
+
+.field input,
+.field select {
+  width: 100%; height: 100%;
+  background: transparent;
+  border: none; outline: none;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  font-size: 0.875rem; color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  padding-right: 26px; transition: 0.35s;
+  appearance: none; -webkit-appearance: none;
+}
+
+.field input:focus,
+.field input:valid,
+.field select:focus,
+.field select.filled {
+  border-bottom-color: var(--accent);
+}
+
+.field label {
+  position: absolute; top: 50%; left: 0;
+  transform: translateY(-50%);
+  font-size: 0.82rem; color: var(--muted);
+  transition: 0.35s; pointer-events: none;
+}
+
+.field input:focus ~ label,
+.field input:valid ~ label,
+.field select.filled ~ label,
+.field select:focus ~ label {
+  top: -4px; font-size: 0.68rem; color: var(--accent);
+}
+
+/* password & email fields: float label as soon as user types */
+.field input[type="password"]:not(:placeholder-shown) ~ label,
+.field input[type="email"]:not(:placeholder-shown) ~ label {
+  top: -4px; font-size: 0.68rem; color: var(--accent);
+}
+
+.field i {
+  position: absolute; top: 50%; right: 0;
+  transform: translateY(-50%);
+  font-size: 0.82rem; color: var(--muted);
+  transition: 0.35s; pointer-events: none;
+}
+
+/* password toggle icon — clickable */
+.field i.toggle-pw {
+  pointer-events: all;
+  cursor: pointer;
+}
+.field i.toggle-pw:hover { color: var(--accent); }
+
+.field input:focus ~ i,
+.field input:valid ~ i { color: var(--accent); }
+
+.field select option { background: var(--dark2); color: var(--text); }
+
+.btn-submit {
+  position: relative;
+  width: 100%; height: 42px;
+  background: transparent; border-radius: 40px;
+  cursor: pointer; font-size: 0.875rem; font-weight: 600;
+  border: 1px solid var(--accent); overflow: hidden; z-index: 1;
+  color: var(--text); font-family: 'DM Sans', sans-serif;
+  transition: color 0.3s; margin-top: 20px;
+}
+.btn-submit::before {
+  content: ""; position: absolute;
+  height: 300%; width: 100%;
+  background: linear-gradient(var(--dark2), var(--accent), var(--dark2), var(--accent));
+  top: -100%; left: 0; z-index: -1; transition: 0.5s;
+}
+.btn-submit:hover::before { top: 0; }
+.btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.switch-link {
+  font-size: 0.78rem; text-align: center;
+  margin-top: 14px; color: var(--muted);
+}
+.switch-link a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.switch-link a:hover { text-decoration: underline; }
+
+.msg {
+  font-size: 0.75rem; text-align: center;
+  padding: 7px 10px; border-radius: 6px;
+  margin-top: 8px; display: none;
+}
+.msg.error { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.25); color: #FF6B6B; display: block; }
+.msg.success { background: rgba(6,214,160,0.1); border: 1px solid rgba(6,214,160,0.25); color: var(--accent2); display: block; }
+
+/* ── MOBILE ── */
+@media (max-width: 860px) {
+  .auth-wrapper { width: 100%; height: auto; min-height: 500px; border-radius: 14px; }
+  .panel { width: 100%; position: relative; padding: 36px 28px; }
+  .panel.login { display: flex; }
+  .panel.register { display: none; right: auto; left: 0; }
+  .auth-wrapper.toggled .panel.login { display: none; }
+  .auth-wrapper.toggled .panel.register { display: flex; }
+  .welcome, .bg-shape, .bg-shape2 { display: none; }
+  .panel .se { transform: none !important; opacity: 1 !important; filter: none !important; }
+}
+</style>
+</head>
+<body>
+
+<a href="/index.html" class="logo-link">Student<span>Pulse</span></a>
+
+<div class="auth-wrapper" id="aw">
+  <div class="bg-shape"></div>
+  <div class="bg-shape2"></div>
+
+  <!-- LOGIN -->
+  <div class="panel login">
+    <h2 class="se">Welcome back</h2>
+    <form id="loginForm">
+      <div class="field se">
+        <input type="email" id="loginEmail" required placeholder=" ">
+        <label>Email</label>
+        <i class="fa-solid fa-envelope"></i>
+      </div>
+      <div class="field se">
+        <input type="password" id="loginPassword" required placeholder=" ">
+        <label>Password</label>
+        <i class="fa-solid fa-eye toggle-pw" data-target="loginPassword"></i>
+      </div>
+      <button class="btn-submit se" type="submit" id="loginBtn">Log in</button>
+      <div id="loginMsg" class="msg se"></div>
+      <div class="switch-link se">
+        Don't have an account? <a href="#" id="toRegister">Sign up</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- LOGIN WELCOME -->
+  <div class="welcome login-w">
+    <h2 class="se">Good to<br>see you <span>again.</span></h2>
+    <p class="se">Log in to check your burnout score and daily progress.</p>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="panel register">
+    <h2 class="se">Create account</h2>
+    <form id="registerForm">
+      <div class="row2 se">
+        <div class="field">
+          <input type="text" id="regName" required>
+          <label>First name</label>
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <div class="field">
+          <input type="text" id="regSurname" required>
+          <label>Surname</label>
+          <i class="fa-solid fa-user"></i>
+        </div>
+      </div>
+      <div class="row2 se">
+        <div class="field">
+          <input type="number" id="regAge" required min="15" max="60">
+          <label>Age</label>
+          <i class="fa-solid fa-cake-candles"></i>
+        </div>
+        <div class="field">
+          <select id="regGender">
+            <option value="" disabled selected></option>
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+            <option value="other">Other</option>
+            <option value="prefer_not">Prefer not to say</option>
+          </select>
+          <label>Gender</label>
+          <i class="fa-solid fa-venus-mars"></i>
+        </div>
+      </div>
+      <div class="field se">
+        <input type="email" id="regEmail" required placeholder=" ">
+        <label>Email</label>
+        <i class="fa-solid fa-envelope"></i>
+      </div>
+      <div class="field se">
+        <input type="password" id="regPassword" required minlength="6" placeholder=" ">
+        <label>Password</label>
+        <i class="fa-solid fa-eye toggle-pw" data-target="regPassword"></i>
+      </div>
+      <div class="field se">
+        <input type="password" id="regConfirm" required minlength="6" placeholder=" ">
+        <label>Confirm password</label>
+        <i class="fa-solid fa-eye toggle-pw" data-target="regConfirm"></i>
+      </div>
+      <button class="btn-submit se" type="submit" id="registerBtn">Create account</button>
+      <div id="registerMsg" class="msg se"></div>
+      <div class="switch-link se">
+        Already have an account? <a href="#" id="toLogin">Log in</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- REGISTER WELCOME -->
+  <div class="welcome register-w">
+    <h2 class="se">Start your<br><span>journey.</span></h2>
+    <p class="se">Track your burnout risk and take back control of your wellbeing.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/auth.js"></script>
+</body>
+</html>
