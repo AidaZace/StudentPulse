@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showMsg('loginMsg', 'Login successful! Redirecting...', 'success');
     localStorage.setItem('sp_user', JSON.stringify(data.user));
     localStorage.setItem('sp_session', JSON.stringify(data.session));
-    setTimeout(() => { window.location.href = '/public/pages/dashboard.html'; }, 1000);
+    setTimeout(() => { window.location.href = '/pages/dashboard.html'; }, 1000);
   });
 
   // ── REGISTER ──
