@@ -559,6 +559,46 @@
   .reveal-delay-1 { transition-delay: 0.1s; }
   .reveal-delay-2 { transition-delay: 0.2s; }
   .reveal-delay-3 { transition-delay: 0.3s; }
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 28px; }
+    .nav-links { display: none; }
+    .hero { padding: 110px 28px 64px; }
+    .stats { padding: 40px 28px; grid-template-columns: repeat(2, 1fr); row-gap: 32px; }
+    .stat:nth-child(2) { border-right: none; }
+    .light-section, .how-section, .testimonials-section { padding: 72px 28px; }
+    .cta-section { padding: 80px 28px; }
+    .problem-grid { grid-template-columns: 1fr; gap: 40px; margin-top: 40px; }
+    .steps { grid-template-columns: 1fr; gap: 36px; margin-top: 40px; }
+    .steps::before { display: none; }
+    .features-grid, .testimonials-grid { grid-template-columns: repeat(2, 1fr); margin-top: 40px; }
+    footer { padding: 28px; }
+  }
+
+  @media (max-width: 600px) {
+    nav { padding: 12px 16px; }
+    .nav-logo { font-size: 1.15rem; }
+    .nav-actions { gap: 8px; }
+    .btn-ghost { padding: 7px 12px; font-size: 0.8rem; }
+    .btn-accent { padding: 8px 12px; font-size: 0.8rem; }
+    .hero { padding: 96px 20px 48px; min-height: auto; }
+    .hero-badge { font-size: 0.7rem; padding: 6px 12px; text-align: left; }
+    .hero-title { font-size: clamp(2.3rem, 11vw, 3rem); letter-spacing: -1.5px; }
+    .hero-sub { font-size: 1rem; margin-bottom: 32px; }
+    .hero-actions { flex-direction: column; align-items: stretch; margin-bottom: 48px; }
+    .btn-hero, .btn-hero-ghost { justify-content: center; }
+    .preview-body { grid-template-columns: 1fr; padding: 14px; }
+    .stats { padding: 32px 16px; }
+    .stat { padding: 0 8px; }
+    .stat-num { font-size: 2.2rem; }
+    .light-section, .how-section, .testimonials-section { padding: 56px 20px; }
+    .cta-section { padding: 64px 20px; }
+    .stat-cards { grid-template-columns: 1fr; }
+    .features-grid, .testimonials-grid { grid-template-columns: 1fr; }
+    .cta-form { flex-direction: column; }
+    footer { flex-direction: column; gap: 16px; text-align: center; padding: 28px 20px; }
+    .footer-links { flex-wrap: wrap; justify-content: center; gap: 16px; }
+  }
 </style>
 </head>
 <body>

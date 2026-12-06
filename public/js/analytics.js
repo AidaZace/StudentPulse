@@ -352,8 +352,30 @@ document.getElementById('cancelLogout').addEventListener('click', () => {
 document.getElementById('confirmLogout').addEventListener('click', async () => {
   await sb.auth.signOut();
   localStorage.clear();
-  window.location.href = 'auth.html';
+  window.location.href = '../index.html';
 });
 }
 
 init();
+
+// Mobile sidebar drawer
+(function () {
+  var sidebar = document.querySelector('.sidebar');
+  var ov = document.getElementById('sidebarOverlay');
+  var btn = document.getElementById('menuBtn');
+  if (!sidebar || !ov || !btn) return;
+
+  function toggle(open) {
+    sidebar.classList.toggle('open', open);
+    ov.classList.toggle('show', open);
+  }
+
+  btn.addEventListener('click', function () { toggle(!sidebar.classList.contains('open')); });
+  ov.addEventListener('click', function () { toggle(false); });
+  sidebar.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () { toggle(false); });
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 768) toggle(false);
+  });
+})();

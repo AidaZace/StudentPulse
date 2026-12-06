@@ -226,11 +226,37 @@ body::before {
 .btn-yes { flex:1; padding:10px; border-radius:8px; background:var(--accent3); border:none; color:white; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:500; font-size:0.875rem; }
  
 @media(max-width:1100px) { .g4{grid-template-columns:repeat(2,1fr)} .g2,.g3{grid-template-columns:1fr} }
-@media(max-width:768px) { .layout{grid-template-columns:1fr} .sidebar{display:none} .main{padding:20px} }
+@media(max-width:768px) { .layout{grid-template-columns:1fr} .main{padding:20px} }
+
+/* mobile sidebar drawer */
+.menu-btn, .sidebar-overlay { display: none; }
+@media (max-width: 768px) {
+  .menu-btn {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed; top: 14px; left: 14px; z-index: 70;
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-size: 1.2rem; cursor: pointer;
+  }
+  .sidebar {
+    display: flex !important; position: fixed; top: 0; left: 0; bottom: 0;
+    width: 250px; height: 100dvh; z-index: 90; overflow-y: auto;
+    transform: translateX(-100%); transition: transform 0.25s ease;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay {
+    display: block; position: fixed; inset: 0; z-index: 80;
+    background: rgba(0,0,0,0.55); opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .sidebar-overlay.show { opacity: 1; pointer-events: auto; }
+  .main { padding-top: 70px !important; }
+}
 </style>
 </head>
 <body>
 <div class="layout">
+<button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
  
   <!-- SIDEBAR -->
   <aside class="sidebar">
