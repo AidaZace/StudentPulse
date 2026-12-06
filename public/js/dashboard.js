@@ -325,7 +325,7 @@ document.getElementById('cancelLogout').addEventListener('click',()=>{
   document.getElementById('logoutOverlay').classList.remove('open');
 });
 document.getElementById('confirmLogout').addEventListener('click',async()=>{
-  await sb.auth.signOut();localStorage.clear();window.location.href='auth.html';
+  await sb.auth.signOut();localStorage.clear();window.location.href='../index.html';
 });
  
 init();

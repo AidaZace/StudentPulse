@@ -82,6 +82,13 @@ body::before {
 }
 .btn:hover { background: #7C3AED; transform: translateY(-1px); box-shadow: 0 0 28px rgba(139,92,246,0.4); }
 
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.75); backdrop-filter:blur(8px);
+  z-index:200; align-items:center; justify-content:center; padding:20px;
+}
+.modal-overlay.open { display:flex; }
+
 /* CARDS */
 .card {
   background: var(--surface); border: 1px solid var(--border);
@@ -139,6 +146,18 @@ body::before {
 
 .empty-state { text-align: center; padding: 40px 10px; color: var(--muted); font-size: 0.85rem; }
 .empty-state i { font-size: 2rem; margin-bottom: 10px; display: block; opacity: 0.4; }
+
+/* logout modal */
+.confirm-modal {
+  background:var(--surface); border:1px solid rgba(255,255,255,0.08);
+  border-radius:16px; padding:28px; width:100%; max-width:340px; text-align:center;
+  animation:slideUp 0.25s ease;
+}
+.confirm-modal h3 { font-family:'Fraunces',serif; font-size:1.2rem; margin-bottom:8px; }
+.confirm-modal p { color:var(--muted); font-size:0.85rem; margin-bottom:20px; line-height:1.5; }
+.confirm-modal .acts { display:flex; gap:10px; }
+.btn-no { flex:1; padding:10px; border-radius:8px; background:var(--surface2); border:1px solid var(--border); color:var(--text); cursor:pointer; font-family:'DM Sans',sans-serif; font-size:0.875rem; }
+.btn-yes { flex:1; padding:10px; border-radius:8px; background:var(--accent3); border:none; color:white; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:500; font-size:0.875rem; }
 
 @media (max-width: 768px) {
   .layout { grid-template-columns: 1fr; }
@@ -251,6 +270,18 @@ body::before {
       <div class="chart-wrap small"><canvas id="completionChart"></canvas></div>
     </div>
   </main>
+</div>
+
+<!-- LOGOUT CONFIRMATION -->
+<div class="modal-overlay" id="logoutOverlay">
+  <div class="confirm-modal">
+    <h3>Log out?</h3>
+    <p>You'll need to log in again to access your dashboard.</p>
+    <div class="acts">
+      <button class="btn-no" id="cancelLogout">Cancel</button>
+      <button class="btn-yes" id="confirmLogout">Log out</button>
+    </div>
+  </div>
 </div>
 
 <script src="../js/analytics.js"></script>

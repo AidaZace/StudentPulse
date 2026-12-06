@@ -341,13 +341,19 @@ function exportReport() {
 function setupEventListeners() {
   document.getElementById('exportBtn').addEventListener('click', exportReport);
 
-  document.getElementById('logoutBtn').addEventListener('click', async () => {
-    if (confirm('Log out of StudentPulse?')) {
-      await sb.auth.signOut();
-      localStorage.clear();
-      window.location.href = 'auth.html';
-    }
-  });
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+  document.getElementById('logoutOverlay').classList.add('open');
+});
+
+document.getElementById('cancelLogout').addEventListener('click', () => {
+  document.getElementById('logoutOverlay').classList.remove('open');
+});
+
+document.getElementById('confirmLogout').addEventListener('click', async () => {
+  await sb.auth.signOut();
+  localStorage.clear();
+  window.location.href = 'auth.html';
+});
 }
 
 init();

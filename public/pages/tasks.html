@@ -228,6 +228,18 @@ body::before {
 .modal-msg.error { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.25); color: #FF6B6B; display: block; }
 .modal-msg.success { background: rgba(6,214,160,0.1); border: 1px solid rgba(6,214,160,0.25); color: var(--accent2); display: block; }
 
+/* logout modal */
+.confirm-modal {
+  background:var(--surface); border:1px solid rgba(255,255,255,0.08);
+  border-radius:16px; padding:28px; width:100%; max-width:340px; text-align:center;
+  animation:slideUp 0.25s ease;
+}
+.confirm-modal h3 { font-family:'Fraunces',serif; font-size:1.2rem; margin-bottom:8px; }
+.confirm-modal p { color:var(--muted); font-size:0.85rem; margin-bottom:20px; line-height:1.5; }
+.confirm-modal .acts { display:flex; gap:10px; }
+.btn-no { flex:1; padding:10px; border-radius:8px; background:var(--surface2); border:1px solid var(--border); color:var(--text); cursor:pointer; font-family:'DM Sans',sans-serif; font-size:0.875rem; }
+.btn-yes { flex:1; padding:10px; border-radius:8px; background:var(--accent3); border:none; color:white; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:500; font-size:0.875rem; }
+
 @media (max-width: 768px) {
   .layout { grid-template-columns: 1fr; }
   .sidebar { display: none; }
@@ -372,6 +384,18 @@ body::before {
     <div style="display:flex;gap:10px">
       <button class="modal-submit" id="cancelDelete" style="background:var(--surface2);border:1px solid var(--border)">Cancel</button>
       <button class="modal-submit" id="confirmDelete" style="background:var(--accent3)">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT CONFIRMATION -->
+<div class="modal-overlay" id="logoutOverlay">
+  <div class="confirm-modal">
+    <h3>Log out?</h3>
+    <p>You'll need to log in again to access your dashboard.</p>
+    <div class="acts">
+      <button class="btn-no" id="cancelLogout">Cancel</button>
+      <button class="btn-yes" id="confirmLogout">Log out</button>
     </div>
   </div>
 </div>

@@ -175,6 +175,18 @@ input[type=range]::-moz-range-thumb {
 .btn-pri-danger { flex: 1; padding: 10px; border-radius: 8px; background: var(--accent3); border: none; color: white; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.85rem; }
 .btn-pri-danger:disabled { opacity: 0.6; cursor: not-allowed; }
 
+/* logout modal */
+.confirm-modal {
+  background:var(--surface); border:1px solid rgba(255,255,255,0.08);
+  border-radius:16px; padding:28px; width:100%; max-width:340px; text-align:center;
+  animation:slideUp 0.25s ease;
+}
+.confirm-modal h3 { font-family:'Fraunces',serif; font-size:1.2rem; margin-bottom:8px; }
+.confirm-modal p { color:var(--muted); font-size:0.85rem; margin-bottom:20px; line-height:1.5; }
+.confirm-modal .acts { display:flex; gap:10px; }
+.btn-no { flex:1; padding:10px; border-radius:8px; background:var(--surface2); border:1px solid var(--border); color:var(--text); cursor:pointer; font-family:'DM Sans',sans-serif; font-size:0.875rem; }
+.btn-yes { flex:1; padding:10px; border-radius:8px; background:var(--accent3); border:none; color:white; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:500; font-size:0.875rem; }
+
 @media (max-width: 768px) {
   .layout { grid-template-columns: 1fr; }
   .sidebar { display: none; }
@@ -329,6 +341,18 @@ input[type=range]::-moz-range-thumb {
     <div class="modal-actions">
       <button class="btn-sec" id="cancelDeleteAccount">Cancel</button>
       <button class="btn-pri-danger" id="confirmDeleteAccount" disabled>Delete Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT CONFIRMATION -->
+<div class="modal-overlay" id="logoutOverlay">
+  <div class="confirm-modal">
+    <h3>Log out?</h3>
+    <p>You'll need to log in again to access your dashboard.</p>
+    <div class="acts">
+      <button class="btn-no" id="cancelLogout">Cancel</button>
+      <button class="btn-yes" id="confirmLogout">Log out</button>
     </div>
   </div>
 </div>
